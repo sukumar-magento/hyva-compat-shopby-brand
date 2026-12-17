@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <!-- Hyvä's product list items and layered swatch filters need the same blocks as a category page -->
+    <update handle="catalog_list_item"/>
+    <body>
+        <referenceContainer name="before.body.end">
+            <block name="mage2expert.shopbybrand.swatch.layered"
+                   template="Magento_Swatches::product/js/layered-swatch.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

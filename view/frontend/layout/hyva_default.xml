@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Hyvä has no "header.links" / "footer_links" lists: add the link to its customer menu and footer -->
+        <referenceBlock name="header.customer.logged.in.links">
+            <block class="Mage2Expert\ShopbyBrand\Block\Frontend\Navigation\BrandLink"
+                   name="mage2expert.shopbybrand.top.link.hyva"
+                   template="Mage2Expert_HyvaCompatShopbyBrand::hyva/header-link.phtml">
+                <arguments>
+                    <argument name="link_position" xsi:type="string">top</argument>
+                    <argument name="sort_order" xsi:type="number">1600</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+        <referenceBlock name="header.customer.logged.out.links">
+            <block class="Mage2Expert\ShopbyBrand\Block\Frontend\Navigation\BrandLink"
+                   name="mage2expert.shopbybrand.top.link.hyva.guest"
+                   template="Mage2Expert_HyvaCompatShopbyBrand::hyva/header-link.phtml">
+                <arguments>
+                    <argument name="link_position" xsi:type="string">top</argument>
+                    <argument name="sort_order" xsi:type="number">40</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+        <referenceBlock name="footer-content">
+            <block class="Mage2Expert\ShopbyBrand\Block\Frontend\Navigation\BrandLink"
+                   name="mage2expert.shopbybrand.footer.link.hyva"
+                   template="Mage2Expert_HyvaCompatShopbyBrand::hyva/footer-link.phtml"
+                   before="footer-cms-content">
+                <arguments>
+                    <argument name="link_position" xsi:type="string">footer</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

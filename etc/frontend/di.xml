@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- On Hyvä store views, templates in this module replace Mage2Expert_ShopbyBrand's templates -->
+    <type name="Hyva\CompatModuleFallback\Model\CompatModuleRegistry">
+        <arguments>
+            <argument name="compatModules" xsi:type="array">
+                <item name="mage2expert-shopbybrand" xsi:type="array">
+                    <item name="original_module" xsi:type="string">Mage2Expert_ShopbyBrand</item>
+                    <item name="compat_module" xsi:type="string">Mage2Expert_HyvaCompatShopbyBrand</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Hyvä builds its top menu without Luma's topmenu event: add the base module's "Brands" menu item -->
+    <type name="Hyva\Theme\Service\Navigation">
+        <plugin name="mage2expert_hyvacompat_shopbybrand_menu"
+                type="Mage2Expert\HyvaCompatShopbyBrand\Plugin\AddBrandsToHyvaMenu"/>
+    </type>
+</config>

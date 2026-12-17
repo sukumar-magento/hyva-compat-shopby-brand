@@ -1,0 +1,39 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_ShopbyBrand::widget/brand-list.phtml (Brand List widget).
+ */
+declare(strict_types=1);
+
+use Mage2Expert\ShopbyBrand\Block\Widget\BrandList;
+use Magento\Framework\Escaper;
+
+/** @var BrandList $block */
+/** @var Escaper $escaper */
+
+$brands = $block->getBrands();
+if (!$brands->getSize()) {
+    return;
+}
+$title = (string) $block->getData('title');
+?>
+<div class="mage2expert-shopbybrand-widget-list my-6">
+    <?php if ($title !== ''): ?>
+        <h2 class="widget-brand-list-title mb-3 text-2xl font-semibold"><?= $escaper->escapeHtml($title) ?></h2>
+    <?php endif; ?>
+    <ul class="widget-brand-list mb-3 space-y-1">
+        <?php foreach ($brands as $brand): ?>
+            <li class="widget-brand-item">
+                <a class="text-primary hover:underline"
+                   href="<?= $escaper->escapeUrl($block->getBrandUrl((string) $brand->getUrlKey())) ?>">
+                    <?= $escaper->escapeHtml($brand->getName()) ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+    <a class="widget-brand-list-all font-semibold text-primary hover:underline"
+       href="<?= $escaper->escapeUrl($block->getAllBrandsUrl()) ?>">
+        <?= $escaper->escapeHtml(__('View All Brands')) ?>
+    </a>
+</div>

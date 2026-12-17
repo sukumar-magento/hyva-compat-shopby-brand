@@ -1,0 +1,21 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * "Brands" link in the Hyvä footer (Luma: footer links). Hyvä's default footer has no
+ * links list to append to, so the link is rendered as its own footer column.
+ * Visibility rules (enabled, show in footer) are applied by the base block.
+ */
+declare(strict_types=1);
+
+use Mage2Expert\ShopbyBrand\Block\Frontend\Navigation\BrandLink;
+use Magento\Framework\Escaper;
+
+/** @var BrandLink $block */
+/** @var Escaper $escaper */
+?>
+<div class="mage2expert-shopbybrand-link w-full md:w-auto md:pr-8 md:pt-9">
+    <a href="<?= $escaper->escapeUrl($block->getHref()) ?>" class="text-base leading-6">
+        <?= $escaper->escapeHtml(__($block->getLabel())) ?>
+    </a>
+</div>

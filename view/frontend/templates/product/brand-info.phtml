@@ -1,0 +1,38 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_ShopbyBrand::product/brand-info.phtml (brand on the product page).
+ */
+declare(strict_types=1);
+
+use Mage2Expert\ShopbyBrand\Block\Product\BrandInfo;
+use Magento\Framework\Escaper;
+
+/** @var BrandInfo $block */
+/** @var Escaper $escaper */
+
+if (!$block->isModuleEnabled()) {
+    return;
+}
+$brand = $block->getBrandForProduct();
+if (!$brand) {
+    return;
+}
+$logoUrl = $block->getBrandLogo();
+?>
+<div class="mage2expert-shopbybrand-product-info my-4">
+    <a class="product-brand-link inline-flex items-center gap-3 rounded border border-gray-200 bg-white px-3 py-2
+              transition hover:border-primary"
+       href="<?= $escaper->escapeUrl($block->getBrandUrl()) ?>"
+    >
+        <?php if ($logoUrl): ?>
+            <img class="product-brand-logo h-10 w-10 object-contain"
+                 src="<?= $escaper->escapeUrl($logoUrl) ?>"
+                 alt="<?= $escaper->escapeHtmlAttr($brand->getName()) ?>"
+                 width="40"
+                 height="40"/>
+        <?php endif; ?>
+        <span class="product-brand-name font-semibold"><?= $escaper->escapeHtml($brand->getName()) ?></span>
+    </a>
+</div>

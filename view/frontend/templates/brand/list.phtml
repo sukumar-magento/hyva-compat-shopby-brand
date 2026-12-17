@@ -1,0 +1,155 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_ShopbyBrand::brand/list.phtml (All Brands page).
+ * Same block, settings and filters as the base module; Tailwind styling instead of the LESS styles.
+ */
+declare(strict_types=1);
+
+use Mage2Expert\ShopbyBrand\Block\Frontend\BrandList;
+use Magento\Framework\Escaper;
+
+/** @var BrandList $block */
+/** @var Escaper $escaper */
+
+$brands          = $block->getBrands();
+$currentLetter   = $block->getCurrentLetter();
+$currentCatKey   = $block->getCurrentCategoryUrlKey();
+$currentCategory = $block->getCurrentCategory();
+$categories      = $block->getCategories();
+$searchQuery     = $block->getSearchQuery();
+$showCount       = $block->isShowProductCount();
+$hideEmpty       = $block->isHideBrandsWithoutProducts();
+$isFiltered      = $currentLetter !== null || $searchQuery !== '';
+
+$items = [];
+foreach ($brands as $brand) {
+    $count = ($showCount || $hideEmpty) ? $block->getProductCount((int) $brand->getId()) : 0;
+    if ($hideEmpty && $count <= 0) {
+        continue;
+    }
+    $items[] = [
+        'name'     => (string) $brand->getName(),
+        'count'    => $count,
+        'brandUrl' => $block->getBrandUrl((string) $brand->getUrlKey()),
+        'logoUrl'  => $block->getLogoUrl($brand->getLogo()),
+    ];
+}
+
+$pillClass = 'inline-flex items-center rounded-full border px-4 py-1.5 text-sm transition';
+$pillOff   = 'border-gray-300 bg-white text-gray-700 hover:border-primary hover:text-primary';
+$pillOn    = 'border-primary bg-primary text-white';
+$letterOff = 'border-gray-300 bg-white text-gray-700 hover:border-primary hover:text-primary';
+$letterOn  = 'border-primary bg-primary text-white';
+
+$renderGrid = function (array $gridItems) use ($escaper, $showCount): string {
+    $html = '<div class="brand-grid grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">';
+    foreach ($gridItems as $item) {
+        $name     = $item['name'];
+        $initials = strtoupper(mb_substr($name, 0, 2));
+        $logo     = $item['logoUrl']
+            ? '<img class="max-h-full max-w-full object-contain" src="' . $escaper->escapeUrl($item['logoUrl'])
+                . '" alt="' . $escaper->escapeHtmlAttr($name) . '" width="80" height="80" loading="lazy"/>'
+            : '<span class="brand-item-initials flex h-16 w-16 items-center justify-center rounded-full bg-primary'
+                . ' text-xl font-bold text-white">' . $escaper->escapeHtml($initials) . '</span>';
+        $count    = $showCount
+            ? '<span class="brand-item-count text-sm text-gray-500">'
+                . $escaper->escapeHtml((string) __('%1 products', $item['count'])) . '</span>'
+            : '';
+        $html .= '<div class="brand-item">'
+            . '<a class="brand-item-link flex h-full flex-col items-center gap-2 rounded-lg border border-gray-200'
+            . ' bg-white p-4 text-center transition hover:border-primary hover:shadow-md"'
+            . ' href="' . $escaper->escapeUrl($item['brandUrl']) . '" title="' . $escaper->escapeHtmlAttr($name) . '">'
+            . '<span class="brand-item-logo-wrap flex h-20 w-20 items-center justify-center">' . $logo . '</span>'
+            . '<span class="brand-item-name font-semibold">' . $escaper->escapeHtml($name) . '</span>'
+            . $count
+            . '</a></div>';
+    }
+    return $html . '</div>';
+};
+?>
+<div class="mage2expert-shopbybrand-list mb-8">
+
+    <?php if ($block->getSearchEnabled()): ?>
+        <?= $block->getChildHtml('search') ?>
+    <?php endif; ?>
+
+    <?php if ($categories->getSize()): ?>
+        <nav class="brand-category-filter mb-6 flex flex-wrap gap-2"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Filter brands by category')) ?>">
+            <?php $tabClass = $pillClass . ' ' . ($currentCatKey === null ? $pillOn : $pillOff); ?>
+            <a class="brand-category-tab <?= $escaper->escapeHtmlAttr($tabClass) ?>"
+               href="<?= $escaper->escapeUrl($block->getBrandsUrl(['cat' => null])) ?>"
+               <?php if ($currentCatKey === null): ?>aria-current="page"<?php endif; ?>
+            >
+                <?= $escaper->escapeHtml(__('All Brands')) ?>
+            </a>
+            <?php foreach ($categories as $category): ?>
+                <?php $isActive = $currentCatKey === $category->getUrlKey(); ?>
+                <?php $tabClass = $pillClass . ' ' . ($isActive ? $pillOn : $pillOff); ?>
+                <a class="brand-category-tab <?= $escaper->escapeHtmlAttr($tabClass) ?>"
+                   href="<?= $escaper->escapeUrl($block->getBrandsUrl(['cat' => $category->getUrlKey()])) ?>"
+                   <?php if ($isActive): ?>aria-current="page"<?php endif; ?>
+                >
+                    <?= $escaper->escapeHtml($category->getName()) ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+    <?php endif; ?>
+
+    <?php if ($currentCategory): ?>
+        <h2 class="brand-category-title mb-4 text-2xl font-semibold">
+            <?= $escaper->escapeHtml($currentCategory->getName()) ?>
+        </h2>
+    <?php endif; ?>
+
+    <?php if ($block->isAlphaFilterEnabled()): ?>
+        <nav class="brand-alphabet-filter mb-6 flex flex-wrap gap-1 border-y-2 border-gray-100 py-3"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Filter brands by letter')) ?>">
+            <a class="alphabet-letter all-brands inline-flex h-9 min-w-9 items-center justify-center rounded border
+                      px-2 text-sm font-semibold transition
+                      <?= $escaper->escapeHtmlAttr($currentLetter === null ? $letterOn : $letterOff) ?>"
+               href="<?= $escaper->escapeUrl($block->getBrandsUrl()) ?>"
+               <?php if ($currentLetter === null): ?>aria-current="page"<?php endif; ?>
+            >
+                <?= $escaper->escapeHtml(__('All')) ?>
+            </a>
+            <?php foreach ($block->getAlphabets() as $letter): ?>
+                <a class="alphabet-letter inline-flex h-9 min-w-9 items-center justify-center rounded border px-2
+                          text-sm font-semibold transition
+                          <?= $escaper->escapeHtmlAttr($currentLetter === $letter ? $letterOn : $letterOff) ?>"
+                   href="<?= $escaper->escapeUrl($block->getBrandsUrl(['letter' => $letter])) ?>"
+                   <?php if ($currentLetter === $letter): ?>aria-current="page"<?php endif; ?>
+                >
+                    <?= $escaper->escapeHtml($letter) ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+    <?php endif; ?>
+
+    <?php if (empty($items)): ?>
+        <div class="brand-empty message info">
+            <span><?= $escaper->escapeHtml(__('No brands found.')) ?></span>
+        </div>
+    <?php elseif ($isFiltered): ?>
+        <?= /* @noEscape */ $renderGrid($items) ?>
+    <?php else: ?>
+        <?php
+        $grouped = [];
+        foreach ($items as $item) {
+            $grouped[strtoupper(mb_substr($item['name'], 0, 1))][] = $item;
+        }
+        ksort($grouped);
+        ?>
+        <?php foreach ($grouped as $groupLetter => $groupItems): ?>
+            <section class="brand-letter-group mb-8"
+                     id="brand-group-<?= $escaper->escapeHtmlAttr(strtolower((string) $groupLetter)) ?>">
+                <h2 class="brand-group-heading mb-3 border-b border-gray-200 pb-1 text-2xl font-bold text-primary">
+                    <?= $escaper->escapeHtml($groupLetter) ?>
+                </h2>
+                <?= /* @noEscape */ $renderGrid($groupItems) ?>
+            </section>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</div>

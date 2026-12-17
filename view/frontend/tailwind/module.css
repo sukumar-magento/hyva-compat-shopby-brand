@@ -1,0 +1,38 @@
+/* Mage2Expert Shop By Brand – Hyvä compatibility. Templates use Tailwind utility classes. */
+@source "../templates";
+
+/* Brand badge added to product listings by the base module (plain HTML from a PHP plugin) */
+.product-listing-brand {
+    @apply my-1;
+}
+
+.product-listing-brand-badge {
+    @apply inline-block rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-primary;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Featured brands slider: the visible item count is set by the Alpine component */
+.mage2expert-brand-slider .brand-slider-item {
+    flex: 0 0 calc(100% / var(--m2e-brand-visible, 2));
+}
+
+/* Brand description (HTML from the admin) */
+.mage2expert-shopbybrand-view-header .brand-description ul {
+    @apply list-disc pl-6;
+}
+
+.mage2expert-shopbybrand-view-header .brand-description ol {
+    @apply list-decimal pl-6;
+}
+
+.mage2expert-shopbybrand-view-header .brand-description :is(p, ul, ol, h2, h3) {
+    @apply mb-3;
+}
+
+.mage2expert-shopbybrand-view-header .brand-description :is(h2, h3) {
+    @apply text-xl font-semibold;
+}
+
+.mage2expert-shopbybrand-view-header a:not(.inline-flex) {
+    @apply text-primary underline;
+}

@@ -1,0 +1,144 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_ShopbyBrand::brand/search.phtml (live brand search on the All Brands page).
+ * Alpine.js replaces brand-search.js (RequireJS/jQuery) and calls the same base-module search URL.
+ */
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Hyva\Theme\ViewModel\LucideIcons;
+use Mage2Expert\ShopbyBrand\Block\Frontend\BrandList;
+use Magento\Framework\Escaper;
+
+/** @var BrandList $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var HyvaCsp $hyvaCsp */
+
+/** @var LucideIcons $lucideIcons */
+$lucideIcons = $viewModels->require(LucideIcons::class);
+?>
+<div class="brand-search relative mb-6 max-w-xl"
+     x-data="mage2expertBrandSearch"
+     data-search-url="<?= $escaper->escapeUrl($block->getSearchUrl()) ?>"
+     x-on:click.outside="close"
+     x-on:keydown.escape="close"
+>
+    <label class="brand-search-label mb-1 block font-semibold" for="brand-search-input">
+        <?= $escaper->escapeHtml(__('Search Brands')) ?>
+    </label>
+    <div class="relative">
+        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400">
+            <?= $lucideIcons->searchHtml('', 20, 20, ['aria-hidden' => 'true']) ?>
+        </span>
+        <input type="text"
+               id="brand-search-input"
+               class="brand-search-input form-input w-full pl-10"
+               value="<?= $escaper->escapeHtmlAttr($block->getSearchQuery()) ?>"
+               placeholder="<?= $escaper->escapeHtmlAttr(__('Type a brand name...')) ?>"
+               autocomplete="off"
+               role="combobox"
+               aria-autocomplete="list"
+               aria-controls="brand-search-results"
+               :aria-expanded="open"
+               x-on:input="search"
+               x-on:focus="reopen"
+        />
+    </div>
+    <ul id="brand-search-results"
+        class="brand-search-results absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded border border-gray-200
+               bg-white shadow-lg"
+        role="listbox"
+        x-ref="results"
+        x-cloak
+        x-show="open"
+    ></ul>
+</div>
+<script>
+    function mage2expertBrandSearch() {
+        const minLength = 2;
+        let timer = null;
+        let controller = null;
+
+        return {
+            open: false,
+
+            search(event) {
+                const query = event.target.value.trim();
+
+                clearTimeout(timer);
+                if (query.length < minLength) {
+                    this.render([]);
+                    return;
+                }
+                timer = setTimeout(() => this.fetchResults(query), 300);
+            },
+
+            fetchResults(query) {
+                if (controller) {
+                    controller.abort();
+                }
+                controller = new AbortController();
+
+                const url = new URL(this.$root.dataset.searchUrl, window.location.origin);
+
+                url.searchParams.set('q', query);
+                fetch(url.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: controller.signal
+                })
+                    .then((response) => response.json())
+                    .then((response) => this.render((response && response.items) || []))
+                    .catch(() => {});
+            },
+
+            render(items) {
+                const list = this.$refs.results;
+
+                list.replaceChildren();
+                items.forEach((item) => {
+                    const li = document.createElement('li');
+                    const link = document.createElement('a');
+                    const name = document.createElement('span');
+
+                    li.setAttribute('role', 'option');
+                    link.href = item.url;
+                    link.className = 'flex items-center gap-3 border-b border-gray-100 px-4 py-2 hover:bg-gray-100';
+                    if (item.logo) {
+                        const img = document.createElement('img');
+
+                        img.src = item.logo;
+                        img.alt = '';
+                        img.width = 32;
+                        img.height = 32;
+                        img.className = 'h-8 w-8 object-contain';
+                        link.appendChild(img);
+                    }
+                    name.textContent = item.name;
+                    link.appendChild(name);
+                    li.appendChild(link);
+                    list.appendChild(li);
+                });
+                this.open = items.length > 0;
+            },
+
+            reopen() {
+                this.open = this.$refs.results.children.length > 0;
+            },
+
+            close() {
+                this.open = false;
+            }
+        };
+    }
+
+    window.addEventListener(
+        'alpine:init',
+        () => Alpine.data('mage2expertBrandSearch', mage2expertBrandSearch),
+        { once: true }
+    );
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

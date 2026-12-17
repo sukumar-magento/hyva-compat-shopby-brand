@@ -1,0 +1,24 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * "Brands" link in Hyvä's header customer menu (Luma: header top links).
+ * Visibility rules (enabled, show in top links) are applied by the base block.
+ */
+declare(strict_types=1);
+
+use Mage2Expert\ShopbyBrand\Block\Frontend\Navigation\BrandLink;
+use Magento\Framework\Escaper;
+
+/** @var BrandLink $block */
+/** @var Escaper $escaper */
+
+$label = (string) __($block->getLabel());
+?>
+<a id="<?= $escaper->escapeHtmlAttr($block->getNameInLayout()) ?>"
+   class="mage2expert-shopbybrand-link block px-4 py-2 lg:px-5 lg:py-2 hover:bg-gray-100"
+   href="<?= $escaper->escapeUrl($block->getHref()) ?>"
+   title="<?= $escaper->escapeHtmlAttr($label) ?>"
+>
+    <?= $escaper->escapeHtml($label) ?>
+</a>
